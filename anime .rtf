@@ -1,0 +1,885 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fmodern\fcharset0 Courier;\f1\fnil\fcharset0 AppleColorEmoji;\f2\fnil\fcharset0 Menlo-Regular;
+\f3\fswiss\fcharset0 ArialMT;\f4\fnil\fcharset134 PingFangSC-Regular;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;\red0\green0\blue0;\red0\green0\blue233;
+}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;\cssrgb\c0\c0\c0\c84706;\cssrgb\c0\c0\c93333;
+}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs28 \cf0 \expnd0\expndtw0\kerning0
+<!DOCTYPE html>\
+<html lang="en">\
+<head>\
+  <meta charset="UTF-8" />\
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\
+  <title>Anime Power-Up & Transformation Simulator</title>\
+  <script src="https://tailwindcss.com"></script>\
+  <style>\
+    * \{ box-sizing: border-box; user-select: none; \}\
+    body \{\
+      margin: 0;\
+      background: #090b10;\
+      color: #f8fafc;\
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;\
+      overflow-x: hidden;\
+    \}\
+    input[type="range"] \{\
+      -webkit-appearance: none;\
+      appearance: none;\
+      height: 10px;\
+      border-radius: 999px;\
+      background: #1e293b;\
+      outline: none;\
+    \}\
+    input[type="range"]::-webkit-slider-thumb \{\
+      -webkit-appearance: none;\
+      appearance: none;\
+      width: 22px;\
+      height: 22px;\
+      border-radius: 50%;\
+      background: #facc15;\
+      border: 3px solid #ffffff;\
+      cursor: pointer;\
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.9);\
+    \}\
+  </style>\
+</head>\
+<body class="min-h-screen flex flex-col">\
+\
+  <!-- Header -->\
+  <header class="border-b border-slate-800 bg-slate-950/90 backdrop-blur px-4 py-3 flex flex-wrap items-center justify-between gap-3">\
+    <div class="flex items-center gap-3">\
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-black text-slate-950 text-lg shadow-lg">\
+        
+\f1 \uc0\u9889 
+\f0 \
+      </div>\
+      <div>\
+        <h1 class="font-extrabold tracking-tight text-base sm:text-lg leading-none">ANIME TRANSFORMATION SIMULATOR</h1>\
+        <p class="text-xs text-slate-400 mt-1">Interactive Power-Up, Outfits, Stages & Impact Frame Visualizer</p>\
+      </div>\
+    </div>\
+\
+    <div class="flex items-center gap-2">\
+      <button id="replayBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700 transition">\
+        
+\f2 \uc0\u8635 
+\f0  Replay Transform\
+      </button>\
+      <button id="muteBtn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold border border-amber-500/40 transition">\
+        
+\f1 \uc0\u55357 \u56586 
+\f0  SFX: ON\
+      </button>\
+    </div>\
+  </header>\
+\
+  <!-- Main Workspace -->\
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">\
+\
+    <!-- Left / Top Viewport -->\
+    <div class="lg:col-span-8 flex flex-col gap-3">\
+      <!-- Character Tabs -->\
+      <div id="charTabs" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>\
+\
+      <!-- Canvas Stage -->\
+      <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl aspect-[16/10] w-full">\
+        <canvas id="simCanvas" class="w-full h-full block"></canvas>\
+\
+        <!-- HUD Overlays -->\
+        <div class="absolute top-3 left-3 pointer-events-none flex flex-col gap-1">\
+          <div class="flex items-center gap-2">\
+            <span id="formBadge" class="px-2.5 py-0.5 rounded-md text-xs font-black uppercase tracking-wider bg-amber-500 text-slate-950 shadow">\
+              BASE FORM\
+            </span>\
+            <span id="canonBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-900/90 text-emerald-400 border border-emerald-500/40">\
+              CANON\
+            </span>\
+          </div>\
+          <h2 id="formTitle" class="text-xl sm:text-2xl font-black drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">\
+            Base Form\
+          </h2>\
+          <p id="powerMultiplier" class="text-xs font-mono text-amber-300 drop-shadow">\
+            Power Level: 1x Base\
+          </p>\
+        </div>\
+\
+        <div id="moveBanner" class="hidden absolute inset-x-0 bottom-5 flex justify-center pointer-events-none">\
+          <div class="px-5 py-2 rounded-full bg-slate-950/90 border-2 border-amber-400 text-amber-300 font-black tracking-widest uppercase text-sm sm:text-base shadow-[0_0_25px_rgba(251,191,36,0.7)]">\
+            KAMEHAMEHA!\
+          </div>\
+        </div>\
+      </\
+\
+\
+div>\
+\
+      <!-- Power Level Slider -->\
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col gap-2">\
+        <div class="flex items-center justify-between text-xs font-bold">\
+          <span class="text-slate-400 uppercase tracking-wider">Power / Ki / Chakra Level</span>\
+          <span id="sliderStepLabel" class="text-amber-400 font-mono">Stage 1 / 12</span>\
+        </div>\
+        <input id="powerSlider" type="range" min="0" max="11" value="0" class="w-full" />\
+        <div class="flex justify-between text-[11px] text-slate-400">\
+          <span>Base</span>\
+          <span>Mid Tier</span>\
+          <span>Awakened</span>\
+          <span>Ultimate / Godly</span>\
+        </div>\
+      </div>\
+    </div>\
+\
+    <!-- Right Control Panel -->\
+    <div class="lg:col-span-4 flex flex-col gap-4">\
+\
+      <!-- Signature Moves -->\
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">\
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">\
+          Signature Moves (With Impact Frames)\
+        </h3>\
+        <div id="movesContainer" class="grid grid-cols-1 gap-2"></div>\
+      </div>\
+\
+      <!-- Iconic Outfits -->\
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">\
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">\
+          Iconic Anime Outfits\
+        </h3>\
+        <div id="outfitsContainer" class="grid grid-cols-2 gap-2"></div>\
+      </div>\
+\
+      <!-- Battlegrounds / Stages -->\
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">\
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">\
+          Anime Battleground\
+        </h3>\
+        <select id="stageSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm font-semibold text-slate-100 focus:outline-none focus:border-amber-400"></select>\
+      </div>\
+\
+    </div>\
+  </main>\
+\
+  <script>\
+    // ==========================================\
+    // 1. WEB AUDIO SYNTHESIZER (SAFE & GUARDED)\
+    // ==========================================\
+    class SoundEngine \{\
+      constructor() \{\
+        this.ctx = null;\
+        this.muted = false;\
+      \}\
+      init() \{\
+        if (!this.ctx && typeof window !== "undefined") \{\
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;\
+          if (AudioCtx) this.ctx = new AudioCtx();\
+        \}\
+        if (this.ctx && this.ctx.state === "suspended") \{\
+          this.ctx.resume().catch(() => \{\});\
+        \}\
+      \}\
+      playTransform(tier = 1, type = "ki") \{\
+        if (this.muted) return;\
+        try \{\
+          this.init();\
+          if (!this.ctx) return;\
+          const now = this.ctx.currentTime;\
+          const osc = this.ctx.createOscillator();\
+          const gain = this.ctx.createGain();\
+          osc.type = type === "divine" ? "sine" : type === "lightning" ? "sawtooth" : "triangle";\
+          const baseFreq = 95 + tier * 24;\
+          osc.frequency.setValueAtTime(baseFreq, now);\
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 2.6, now + 0.55);\
+\
+          gain.gain.setValueAtTime(0.001, now);\
+          gain.gain.exponentialRampToValueAtTime(0.22, now + 0.08);\
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);\
+\
+          osc.connect(gain);\
+          gain.connect(this.ctx.destination);\
+          osc.start(now);\
+          osc.stop(now + 0.68);\
+        \} catch (e) \{\}\
+      \}\
+      playAttack(moveType = "beam") \{\
+        if (this.muted) return;\
+        try \{\
+          this.init();\
+          if (!this.ctx) return;\
+          const now = this.ctx.currentTime;\
+          // Charge sweep\
+          const osc = this.ctx.createOscillator();\
+          const gain = this.ctx.createGain();\
+          osc.type = moveType === "slash" ? "sawtooth" : "sine";\
+          osc.frequency.setValueAtTime(180, now);\
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.35);\
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.95);\
+\
+          gain.gain.setValueAtTime(0.01, now);\
+          gain.gain.exponentialRampToValueAtTime(0.28, now + 0.35);\
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);\
+\
+          osc.connect(gain);\
+          gain.connect(this.ctx.destination);\
+          osc.start(now);\
+          osc.stop(now + 1.02);\
+        \} catch (e) \{\}\
+      \}\
+      playImpact() \{\
+        if (this.muted) return;\
+        try \{\
+          this.init();\
+          if (!this.ctx) return;\
+          const now = this.ctx.currentTime;\
+          const sub = this.ctx.createOscillator();\
+          const gain = this.ctx.createGain();\
+          sub.type = "sine";\
+          sub.frequency.setValueAtTime(135, now);\
+          sub.frequency.exponentialRampToValueAtTime(28, now + 0.42);\
+          gain.gain.setValueAtTime(0.4, now);\
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);\
+          sub.connect(gain);\
+          gain.connect(this.ctx.destination);\
+          sub.start(now);\
+          sub.stop(now + 0.46);\
+        \} catch (e) \{\}\
+      \}\
+    \}\
+    const sfx = new SoundEngine();\
+\
+    // ==========================================\
+    // 2. DATA: CHARACTERS, FORMS, OUTFITS, STAGES\
+    // ==========================================\
+    const STAGES = [\
+      \{ id: "wasteland", name: "Rocky Wasteland", skyTop: "#1e3a5f", skyBot: "#93c5fd", ground: "#854d0e", accent: "#ca8a04" \},\
+      \{ id: "namek", name: "Planet Namek", skyTop: "#065f46", skyBot: "#6ee7b7", ground: "#047857", accent: "#10b981" \},\
+      \{ id: "top", name: "Tournament of Power Arena", skyTop: "#1e1b4b", skyBot: "#4c1d95", ground: "#334155", accent: "#a855f7" \},\
+      \{ id: "finalvalley", name: "Final Valley", skyTop: "#0f172a", skyBot: "#38bdf8", ground: "#1e293b", accent: "#0284c7" \},\
+      \{ id: "marineford", name: "Marineford", skyTop: "#1d4ed8", skyBot: "#bae6fd", ground: "#475569", accent: "#e2e8f0" \},\
+\pard\pardeftab720\partightenfactor0
+
+\f3\fs24 \cf0 Use code with caution.\
+\pard\pardeftab720\qc\partightenfactor0
+
+\fs26\fsmilli13333 \cf3 \
+\pard\pardeftab720\partightenfactor0
+
+\fs32 \cf0 \{ id: "onigashima", name: "Onigashima Rooftop", skyTop: "#090d16", skyBot: "#311042", ground: "#1f2937", accent: "#f43f5e" \},\
+\{ id: "soulsociety", name: "Soul Society", skyTop: "#0284c7", skyBot: "#e0f2fe", ground: "#cbd5e1", accent: "#38bdf8" \},\
+\{ id: "huecomundo", name: "Hueco Mundo", skyTop: "#020617", skyBot: "#1e293b", ground: "#f8fafc", accent: "#94a3b8" \},\
+\{ id: "infinitycastle", name: "Infinity Castle", skyTop: "#27100b", skyBot: "#7c2d12", ground: "#451a03", accent: "#f97316" \},\
+\{ id: "ua", name: "U.A. Training Ground", skyTop: "#0369a1", skyBot: "#7dd3fc", ground: "#64748b", accent: "#22c55e" \}\
+];\
+const CHARACTERS = \{\
+goku: \{\
+name: "Goku",\
+series: "Dragon Ball",\
+skin: "#f6c29f",\
+outfits: [\
+\{ id: "turtle", name: "Turtle Hermit Gi", top: "#ea580c", under: "#1d4ed8", belt: "#1d4ed8", emblem: "
+\f4 \'81\'77
+\f3 " \},\
+\{ id: "whis", name: "Whis Symbol Gi", top: "#f97316", under: "none", belt: "#2563eb", emblem: "
+\f4 \'d3\'a1
+\f3 " \},\
+\{ id: "yardrat", name: "Yardrat Armor", top: "#1e293b", under: "#ec4899", belt: "#f8fafc", emblem: "Y" \},\
+\{ id: "endz", name: "End of Z Gi", top: "#0284c7", under: "#1e293b", belt: "#f8fafc", emblem: "" \}\
+],\
+forms: [\
+\{ name: "Base Form", canon: true, mult: "1x", hair: "#0f172a", eye: "#0f172a", aura: "rgba(255,255,255,0.25)", style: "base", moves: [\{ name: "Kamehameha", type: "beam", color: "#38bdf8" \}, \{ name: "Spirit Bomb", type: "orb", color: "#60a5fa" \}] \},\
+\{ name: "Kaioken x20", canon: true, mult: "20x", hair: "#1e1b4b", eye: "#ef4444", aura: "rgba(239,68,68,0.65)", style: "kaioken", moves: [\{ name: "Kaioken Attack", type: "rush", color: "#ef4444" \}, \{ name: "x20 Kamehameha", type: "beam", color: "#f87171" \}] \},\
+\{ name: "False Super Saiyan", canon: false, mult: "25x", hair: "#7c2d12", eye: "#ffffff", aura: "rgba(251,191,36,0.7)", style: "ssj1", moves: [\{ name: "Meteor Crash", type: "rush", color: "#fbbf24" \}] \},\
+\{ name: "Super Saiyan", canon: true, mult: "50x", hair: "#facc15", eye: "#10b981", aura: "rgba(250,204,21,0.75)", style: "ssj1", moves: [\{ name: "Angry Kamehameha", type: "beam", color: "#fde047" \}, \{ name: "Instant Kamehameha", type: "beam", color: "#38bdf8" \}] \},\
+\{ name: "Super Saiyan Grade 3", canon: true, mult: "85x", hair: "#fde047", eye: "#10b981", aura: "rgba(250,204,21,0.85)", style: "ssj_buff", moves: [\{ name: "Full Power Energy Wave", type: "beam", color: "#facc15" \}] \},\
+\{ name: "Super Kaioken", canon: false, mult: "100x", hair: "#fde047", eye: "#10b981", aura: "rgba(239,68,68,0.8)", style: "ssj1", moves: [\{ name: "Super Kaioken Kamehameha", type: "beam", color: "#fb7185" \}] \},\
+\{ name: "Super Saiyan 2", canon: true, mult: "100x", hair: "#fef08a", eye: "#10b981", aura: "rgba(250,204,21,0.85)", lightning: "#38bdf8", style: "ssj2", moves: [\{ name: "Super Kamehameha", type: "beam", color: "#38bdf8" \}] \},\
+\{ name: "Super Saiyan 3", canon: true, mult: "400x", hair: "#facc15", eye: "#0d9488", aura: "rgba(250,204,21,0.92)", lightning: "#60a5fa", style: "ssj3", moves: [\{ name: "Dragon Fist", type: "dragon", color: "#f59e0b" \}, \{ name: "True Kamehameha", type: "beam", color: "#fde047" \}] \},\
+\{ name: "Super Saiyan 4", canon: false, mult: "4,000x", hair: "#0f172a", eye: "#eab308", aura: "rgba(244,63,94,0.8)", fur: "#be123c", style: "ssj4", moves: [\{ name: "10x Kamehameha", type: "beam", color: "#f43f5e" \}, \{ name: "Dragon Hammer", type: "dragon", color: "#fbbf24" \}] \},\
+\{ name: "SSJ4 Limit Breaker", canon: false, mult: "40,000x", hair: "#9f1239", eye: "#fde047", aura: "rgba(232,121,249,0.85)", fur: "#e11d48", style: "ssj4", moves: [\{ name: "Limit Breaker Kamehameha", type: "beam", color: "#e879f9" \}] \},\
+\{ name: "Super Saiyan God", canon: true, mult: "God Ki", hair: "#dc2626", eye: "#dc2626", aura: "rgba(239,68,68,0.85)", style: "god", moves: [\{ name: "God Bind", type: "orb", color: "#f87171" \}, \{ name: "Limitbreaker Kamehameha", type: "beam", color: "#ef4444" \}] \},\
+\{ name: "Super Saiyan Blue", canon: true, mult: "God x50", hair: "#06b6d4", eye: "#06b6d4", aura: "rgba(6,182,212,0.85)", style: "ssj1", moves: [\{ name: "God Kamehameha", type: "beam", color: "#22d3ee" \}] \},\
+\{ name: "SSB Kaioken x20", canon: true, mult: "God x1,000", hair: "#22d3ee", eye: "#ef4444", aura: "rgba(239,68,68,0.85)", style: "ssj1", moves: [\{ name: "x20 God Kamehameha", type: "beam", color: "#f43f5e" \}] \},\
+\{ name: "Universe Tree Power", canon: false, mult: "Multiversal", hair: "#38bdf8", eye: "#facc15", aura: "rgba(250,204,21,0.9)", style: "ssj1", moves: [\{ name: "Universe Tree Kamehameha", type: "beam", color: "#fde047" \}] \},\
+\{ name: "Ultra Instinct Sign", canon: true, mult: "Autonomous", hair: "#0f172a", eye: "#e2e8f0", aura: "rgba(148,163,184,0.85)", style: "ui", moves: [\{ name: "Unpolished Instinct", type: "rush", color: "#cbd5e1" \}] \},\
+\{ name: "Mastered Ultra Instinct", canon: true, mult: "Divine Peak", hair: "#f8fafc", eye: "#e2e8f0", aura: "rgba(248,250,252,0.95)", style: "ui", moves: [\{ name: "Supreme Kamehameha", type: "beam", color: "#f8fafc" \}, \{ name: "Divine Fist", type: "rush", color: "#e2e8f0" \}] \}\
+]\
+\},\
+naruto: \{\
+name: "Naruto",\
+series: "Naruto Shippuden",\
+skin: "#f6c29f",\
+outfits: [\
+\{ id: "shippuden", name: "Shippuden Jumpsuit", top: "#f97316", under: "#0f172a", belt: "#1e293b", emblem: "
+\f4 \'9c\'75
+\f3 " \},\
+\{ id: "sagecloak", name: "Sage Mode Cloak", top: "#b91c1c", under: "#0f172a", belt: "#1e293b", emblem: "
+\f4 \'cf\'c9
+\f3 " \},\
+\{ id: "hokage", name: "Seventh Hokage Cloak", top: "#f8fafc", under: "#f97316", belt: "#0f172a", emblem: "
+\f4 \'bb\'f0
+\f3 " \},\
+\{ id: "part1", name: "Part 1 Tracksuit", top: "#f97316", under: "#2563eb", belt: "#f8fafc", emblem: "
+\f4 \'9c\'75
+\f3 " \}\
+],\
+forms: [\
+\{ name: "Base Form", canon: true, mult: "Genin/Jonin", hair: "#facc15", eye: "#38bdf8", aura: "rgba(56,189,248,0.25)", style: "naruto_base", moves: [\{ name: "Rasengan", type: "orb", color: "#38bdf8" \}, \{ name: "Shadow Clone Barrage", type: "rush", color: "#facc15" \}] \},\
+\{ name: "Nine-Tails Chakra", canon: true, mult: "1-Tail Cloak", hair: "#facc15", eye: "#dc2626", aura: "rgba(239,68,68,0.75)", style: "naruto_base", moves: [\{ name: "Vermilion Rasengan", type: "orb", color: "#ef4444" \}] \},\
+\{ name: "Sage Mode", canon: true, mult: "Nature Energy", hair: "#facc15", eye: "#f59e0b", aura: "rgba(251,146,60,0.65)", style: "naruto_sage", moves: [\{ name: "Wind Style: Rasenshuriken", type: "shuriken", color: "#7dd3fc" \}] \},\
+\{ name: "Nine-Tails Chakra Mode", canon: true, mult: "KCM1", hair: "#fde047", eye: "#f59e0b", aura: "rgba(250,204,21,0.85)", style: "naruto_kcm", moves: [\{ name: "Planetary Rasengan", type: "orb", color: "#fde047" \}] \},\
+\{ name: "Kurama Link Mode", canon: true, mult: "KCM2", hair: "#fef08a", eye: "#f59e0b", aura: "rgba(251,191,36,0.92)", style: "naruto_kcm", moves: [\{ name: "Tailed Beast Bomb", type: "orb", color: "#312e81" \}] \},\
+\{ name: "Six Paths Sage Mode", canon: true, mult: "Hagoromo Gift", hair: "#fef9c3", eye: "#facc15", aura: "rgba(254,240,138,0.95)", style: "naruto_so6p", moves: [\{ name: "Ultra-Big Ball Rasenshuriken", type: "shuriken", color: "#facc15" \}] \},\
+\{ name: "Baryon Mode", canon: true, mult: "Nuclear Fusion", hair: "#f97316", eye: "#ef4444", aura: "rgba(249,115,22,0.95)", style: "naruto_baryon", moves: [\{ name: "Baryon Tail Strike", type: "rush", color: "#fb923c" \}, \{ name: "Baryon Rasengan", type: "orb", color: "#ef4444" \}] \}\
+]\
+\},\
+luffy: \{\
+name: "Luffy",\
+series: "One Piece",\
+skin: "#f3be98",\
+outfits: [\
+\{ id: "timeskip", name: "Post-Timeskip Cardigan", top: "#dc2626", under: "#facc15", belt: "#facc15", emblem: "X" \},\
+\{ id: "onigashima", name: "Onigashima Captain Coat", top: "#0f172a", under: "#dc2626", belt: "#a855f7", emblem: "X" \},\
+\{ id: "wano", name: "Wano Kimono", top: "#e11d48", under: "#f8fafc", belt: "#facc15", emblem: "X" \},\
+\{ id: "eastblue", name: "East Blue Vest", top: "#ef4444", under: "none", belt: "#2563eb", emblem: "" \}\
+],\
+forms: [\
+\{ name: "Base Form", canon: true, mult: "Rookie", hair: "#0f172a", eye: "#0f172a", aura: "rgba(255,255,255,0.2)", style: "luffy_base", moves: [\{ name: "Gum-Gum Pistol", type: "punch", color: "#f8fafc" \}, \{ name: "Gum-Gum Red Hawk", type: "punch", color: "#f97316" \}] \},\
+\{ name: "Gear Second", canon: true, mult: "Blood Pump", hair: "#0f172a", eye: "#0f172a", aura: "rgba(244,114,182,0.55)", style: "luffy_g2", moves: [\{ name: "Gum-Gum Jet Gatling", type: "punch", color: "#f472b6" \}] \},\
+\{ name: "Gear Third", canon: true, mult: "Bone Balloon", hair: "#0f172a", eye: "#0f172a", aura: "rgba(148,163,184,0.55)", style: "luffy_g3", moves: [\{ name: "Gum-Gum Elephant Gun", type: "punch", color: "#1e293b" \}] \},\
+\{ name: "Gear Fourth: Boundman", canon: true, mult: "Muscle Balloon", hair: "#0f172a", eye: "#ef4444", aura: "rgba(220,38,38,0.75)", style: "luffy_boundman", moves: [\{ name: "Gum-Gum King Kong Gun", type: "punch", color: "#dc2626" \}] \},\
+\{ name: "Gear Fourth: Snakeman", canon: true, mult: "Maximum Speed", hair: "#0f172a", eye: "#facc15", aura: "rgba(192,38,211,0.8)", style: "luffy_snakeman", moves: [\{ name: "Gum-Gum Black Mamba", type: "punch", color: "#c026d3" \}, \{ name: "Gum-Gum King Cobra", type: "punch", color: "#e879f9" \}] \},\
+\{ name: "Gear Fifth (Sun God Nika)", canon: true, mult: "Peak Awakening", hair: "#f8fafc", eye: "#ef4444", aura: "rgba(248,250,252,0.95)", style: "luffy_g5", moves: [\{ name: "Gum-Gum Bajrang Gun", type: "orb", color: "#f8fafc" \}, \{ name: "Gum-Gum Star Gun", type: "punch", color: "#fde047" \}] \}\
+]\
+\},\
+ichigo: \{\
+name: "Ichigo",\
+series: "Bleach",\
+skin: "#f6c29f",\
+outfits: [\
+\{ id: "shihakusho", name: "Soul Reaper Shihakusho", top: "#0f172a", under: "#f8fafc", belt: "#f8fafc", emblem: "
+\f4 \'cb\'c0
+\f3 " \},\
+\{ id: "bankai", name: "Tensa Zangetsu Coat", top: "#090d16", under: "#dc2626", belt: "#dc2626", emblem: "
+\f4 \'85\'64
+\f3 " \},\
+\{ id: "tybw", name: "TYBW Dual-Zangetsu", top: "#0f172a", under: "#f8fafc", belt: "#f8fafc", emblem: "
+\f4 \'d4\'c2
+\f3 " \}\
+],\
+forms: [\
+\{ name: "Substitute Soul Reaper", canon: true, mult: "Shikai", hair: "#f97316", eye: "#78350f", aura: "rgba(56,189,248,0.55)", style: "ichigo_base", moves: [\{ name: "Getsuga Tensho", type: "slash", color: "#38bdf8" \}] \},\
+\{ name: "Bankai: Tensa Zangetsu", canon: true, mult: "5x-10x Reiatsu", hair: "#f97316", eye: "#78350f", aura: "rgba(220,38,38,0.75)", style: "ichigo_bankai", moves: [\{ name: "Black Getsuga Tensho", type: "slash", color: "#dc2626" \}] \},\
+\{ name: "Hollowfication (Visored)", canon: true, mult: "Hollow Mask", hair: "#f97316", eye: "#facc15", aura: "rgba(225,29,72,0.8)", style: "ichigo_mask", moves: [\{ name: "Masked Getsuga", type: "slash", color: "#f43f5e" \}] \},\
+\{ name: "Vasto Lorde (Full Hollow)", canon: true, mult: "Transcendent", hair: "#fb923c", eye: "#facc15", aura: "rgba(220,38,38,0.92)", style: "ichigo_vasto", moves: [\{ name: "Gran Rey Cero", type: "beam", color: "#dc2626" \}] \},\
+\{ name: "Mugetsu (Final Getsuga)", canon: true, mult: "Dimensional", hair: "#090d16", eye: "#ef4444", aura: "rgba(30,41,59,0.95)", style: "ichigo_mugetsu", moves: [\{ name: "Mugetsu", type: "slash", color: "#0f172a" \}] \},\
+\{ name: "Horn of Salvation", canon: true, mult: "True Bankai", hair: "#f97316", eye: "#facc15", aura: "rgba(250,204,21,0.9)", style: "ichigo_hos", moves: [\{ name: "Getsuga Jujisho", type: "slash", color: "#fde047" \}, \{ name: "Gran Rey Cero Getsuga", type: "beam", color: "#e879f9" \}] \}\
+]\
+\},\
+tanjiro: \{\
+name: "Tanjiro",\
+series: "Demon Slayer",\
+skin: "#f6c29f",\
+outfits: [\
+\{ id: "haori", name: "Checkered Haori", top: "#10b981", under: "#0f172a", belt: "#f8fafc", emblem: "
+\f4 \'9c\'e7
+\f3 " \},\
+\{ id: "corps", name: "Demon Slayer Uniform", top: "#1e293b", under: "#0f172a", belt: "#f8fafc", emblem: "
+\f4 \'9c\'e7
+\f3 " \},\
+\{ id: "final", name: "Final Selection Kimono", top: "#38bdf8", under: "#f8fafc", belt: "#f8fafc", emblem: "
+\f4 \'cb\'ae
+\f3 " \}\
+],\
+forms: [\
+\{ name: "Base Corps Member", canon: true, mult: "Mizunoto", hair: "#7f1d1d", eye: "#be123c", aura: "rgba(56,189,248,0.3)", style: "tanjiro_base", moves: [\{ name: "Water Surface Slash", type: "slash", color: "#38bdf8" \}] \},\
+\{ name: "Water Breathing: Tenth Form", canon: true, mult: "Constant Flux", hair: "#7f1d1d", eye: "#be123c", aura: "rgba(14,165,233,0.75)", style: "tanjiro_water", moves: [\{ name: "Constant Flux Dragon", type: "dragon", color: "#0ea5e9" \}] \},\
+\{ name: "Hinokami Kagura", canon: true, mult: "Sun Breathing", hair: "#991b1b", eye: "#ef4444", aura: "rgba(249,115,22,0.85)", style: "tanjiro_sun", moves: [\{ name: "Dance of the Fire God", type: "slash", color: "#f97316" \}, \{ name: "Clear Blue Sky", type: "slash", color: "#fbbf24" \}] \},\
+\{ name: "Demon Slayer Mark", canon: true, mult: "100x Heartbeat", hair: "#991b1b", eye: "#ef4444", aura: "rgba(239,68,68,0.92)", style: "tanjiro_mark", moves: [\{ name: "Sun Halo Dragon Head Dance", type: "dragon", color: "#ef4444" \}] \},\
+\{ name: "Transparent World (Selfless)", canon: true, mult: "Hashira Pinnacle", hair: "#991b1b", eye: "#f8fafc", aura: "rgba(253,224,71,0.95)", style: "tanjiro_mark", moves: [\{ name: "Thirteenth Form", type: "slash", color: "#fde047" \}] \}\
+]\
+\},\
+deku: \{\
+name: "Deku",\
+series: "My Hero Academia",\
+skin: "#f6c29f",\
+outfits: [\
+\{ id: "gamma", name: "Hero Costume Gamma", top: "#0d9488", under: "#0f172a", belt: "#dc2626", emblem: "100%" \},\
+\{ id: "dark", name: "Vigilante Dark Deku", top: "#115e59", under: "#090d16", belt: "#facc15", emblem: "OFA" \},\
+\{ id: "gym", name: "U.A. Gym Uniform", top: "#1d4ed8", under: "#f8fafc", belt: "#dc2626", emblem: "UA" \}\
+],\
+forms: [\
+\{ name: "Base Quirkless / 5%", canon: true, mult: "5% OFA", hair: "#064e3b", eye: "#10b981", aura: "rgba(16,185,129,0.25)", style: "deku_base", moves: [\{ name: "Delaware Smash", type: "beam", color: "#34d399" \}] \},\
+\{ name: "Full Cowling 20%", canon: true, mult: "20% Bio-Electric", hair: "#065f46", eye: "#34d399", aura: "rgba(16,185,129,0.7)", lightning: "#34d399", style: "deku_fc", moves: [\{ name: "Shoot Style St. Louis Smash", type: "punch", color: "#10b981" \}] \},\
+\{ name: "Full Cowling 100%", canon: true, mult: "100% Infinite", hair: "#6ee7b7", eye: "#6ee7b7", aura: "rgba(110,231,183,0.92)", lightning: "#a7f3d0", style: "deku_100", moves: [\{ name: "100% Detroit Smash", type: "punch", color: "#6ee7b7" \}] \},\
+\{ name: "Blackwhip + Fa Jin", canon: true, mult: "Multi-Quirk", hair: "#064e3b", eye: "#34d399", aura: "rgba(16,185,129,0.85)", lightning: "#0f172a", style: "deku_blackwhip", moves: [\{ name: "Faux 100% Manchester Smash", type: "punch", color: "#10b981" \}] \},\
+\{ name: "Gearshift: Overdrive", canon: true, mult: "120% Apex", hair: "#34d399", eye: "#f8fafc", aura: "rgba(52,211,153,0.95)", lightning: "#38bdf8", style: "deku_100", moves: [\{ name: "Overdrive Quintuple Detroit Smash", type: "punch", color: "#38bdf8" \}] \}\
+]\
+\}\
+\};\
+// ==========================================\
+// 3. STATE & DOM ELEMENTS\
+// ==========================================\
+let state = \{\
+charKey: "goku",\
+formIndex: 0,\
+outfitIndex: 0,\
+stageIndex: 0,\
+transformTimer: 0,\
+attackTimer: 0,\
+activeMove: null,\
+impactTriggered: false,\
+time: 0\
+\};\
+const canvas = document.getElementById("simCanvas");\
+const ctx = canvas.getContext("2d");\
+function resizeCanvas() \{\
+const rect = canvas.parentElement.getBoundingClientRect();\
+canvas.width = Math.max(640, Math.floor(rect.width * window.devicePixelRatio));\
+canvas.height = Math.max(400, Math.floor(rect.height * window.devicePixelRatio));\
+\}\
+window.addEventListener("resize", resizeCanvas);\
+resizeCanvas();\
+// ==========================================\
+// 4. UI RENDERING & BINDINGS\
+// ==========================================\
+function renderUI() \{\
+const char = CHARACTERS[state.charKey] || CHARACTERS.goku;\
+const form = char.forms[state.formIndex] || char.forms[0];\
+const outfit = char.outfits[state.outfitIndex] || char.outfits[0];\
+// Character Tabs\
+const charTabs = document.getElementById("charTabs");\
+charTabs.innerHTML = Object.entries(CHARACTERS).map(([key, c]) => \{\
+const active = key === state.charKey;\
+return 
+\f0\fs28 <button onclick="selectChar('$\{key\}')" class="px-2 py-2 rounded-xl text-xs font-extrabold border transition truncate $\{ active ? "bg-amber-400 text-slate-950 border-amber-300 shadow-lg" : "bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800" \}">$\{c.name\}</button>
+\f3\fs32 ;\
+\}).join("");\
+// Slider\
+const slider = document.getElementById("powerSlider");\
+slider.max = char.forms.length - 1;\
+slider.value = state.formIndex;\
+document.getElementById("sliderStepLabel").textContent = 
+\f0\fs28 Stage $\{state.formIndex + 1\} / $\{char.forms.length\}
+\f3\fs32 ;\
+// HUD\
+document.getElementById("formBadge").textContent = 
+\f0\fs28 $\{char.series\} \'95 Stage $\{state.formIndex + 1\}
+\f3\fs32 ;\
+document.getElementById("formTitle").textContent = 
+\f0\fs28 $\{char.name\} \'97 $\{form.name\}
+\f3\fs32 ;\
+document.getElementById("powerMultiplier").textContent = 
+\f0\fs28 Power Tier: $\{form.mult\}
+\f3\fs32 ;\
+const canonBadge = document.getElementById("canonBadge");\
+canonBadge.textContent = form.canon ? "CANON" : "NON-CANON / SPIN-OFF";\
+canonBadge.className = form.canon\
+? "px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-900/90 text-emerald-400 border border-emerald-500/40"\
+: "px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-900/90 text-fuchsia-400 border border-fuchsia-500/40";\
+// Moves\
+const movesContainer = document.getElementById("movesContainer");\
+movesContainer.innerHTML = form.moves.map((m, idx) => 
+\f0\fs28 <button onclick="triggerMove($\{idx\})" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700/80 flex items-center justify-between text-left transition group"> <span class="font-bold text-sm text-slate-100 group-hover:text-amber-300">$\{m.name\}</span> <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">$\{m.type\}</span> </button>
+\f3\fs32 ).join("");\
+// Outfits\
+const outfitsContainer = document.getElementById("outfitsContainer");\
+outfitsContainer.innerHTML = char.outfits.map((o, idx) => \{\
+const active = idx === state.outfitIndex;\
+return 
+\f0\fs28 <button onclick="selectOutfit($\{idx\})" class="px-2.5 py-2 rounded-xl text-xs font-bold border text-left transition truncate $\{ active ? "bg-sky-500/20 border-sky-400 text-sky-200" : "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200" \}">$\{o.name\}</button>
+\f3\fs32 ;\
+\}).join("");\
+\}\
+// Populate Stage Select\
+const stageSelect = document.getElementById("stageSelect");\
+stageSelect.innerHTML = STAGES.map((s, i) => 
+\f0\fs28 <option value="$\{i\}">$\{s.name\}</option>
+\f3\fs32 ).join("");\
+stageSelect.addEventListener("change", (e) => \{\
+state.stageIndex = Number(e.target.value) || 0;\
+\});\
+window.selectChar = function(key) \{\
+state.charKey = key;\
+state.formIndex = 0;\
+state.outfitIndex = 0;\
+state.transformTimer = 1.0;\
+state.attackTimer = 0;\
+sfx.playTransform(1, "ki");\
+renderUI();\
+\};\
+window.selectOutfit = function(idx) \{\
+state.outfitIndex = idx;\
+renderUI();\
+\};\
+window.triggerMove = function(idx) \{\
+const char = CHARACTERS[state.charKey];\
+const form = char.forms[state.formIndex];\
+const move = form.moves[idx] || form.moves[0];\
+state.activeMove = move;\
+state.attackTimer = 1.35;\
+state.impactTriggered = false;\
+const banner = document.getElementById("moveBanner");\
+banner.firstElementChild.textContent = 
+\f0\fs28 $\{move.name\}!
+\f3\fs32 ;\
+banner.classList.remove("hidden");\
+sfx.playAttack(move.type);\
+\};\
+document.getElementById("powerSlider").addEventListener("input", (e) => \{\
+const next = Number(e.target.value);\
+if (next !== state.formIndex) \{\
+state.formIndex = next;\
+state.transformTimer = 1.1;\
+const char = CHARACTERS[state.charKey];\
+const form = char.forms[state.formIndex];\
+sfx.playTransform(state.formIndex + 1, form.lightning ? "lightning" : "ki");\
+renderUI();\
+\}\
+\});\
+document.getElementById("replayBtn").addEventListener("click", () => \{\
+state.transformTimer = 1.1;\
+sfx.playTransform(state.formIndex + 1, "lightning");\
+\});\
+document.getElementById("muteBtn").addEventListener("click", (e) => \{\
+sfx.muted = !sfx.muted;\
+e.target.textContent = sfx.muted ? "
+\f1 \uc0\u55357 \u56583 
+\f3  SFX: OFF" : "
+\f1 \uc0\u55357 \u56586 
+\f3  SFX: ON";\
+\});\
+// ==========================================\
+// 5. ANIME CANVAS RENDERING ENGINE\
+// ==========================================\
+function drawStage(w, h, stage, auraColor) \{\
+const grad = ctx.createLinearGradient(0, 0, 0, h * 0.75);\
+grad.addColorStop(0, stage.skyTop);\
+grad.addColorStop(1, stage.skyBot);\
+ctx.fillStyle = grad;\
+ctx.fillRect(0, 0, w, h);\
+// Atmospheric energy tint\
+ctx.fillStyle = auraColor;\
+ctx.globalAlpha = 0.16;\
+ctx.fillRect(0, 0, w, h);\
+ctx.globalAlpha = 1;\
+// Distant mountains / architecture silhouettes\
+ctx.fillStyle = "rgba(15, 23, 42, 0.45)";\
+ctx.beginPath();\
+ctx.moveTo(0, h * 0.72);\
+for (let x = 0; x <= w; x += w / 8) \{\
+const peak = h * (0.48 + Math.sin(x * 0.01 + state.stageIndex) * 0.1);\
+ctx.lineTo(x, peak);\
+\}\
+ctx.lineTo(w, h * 0.72);\
+ctx.closePath();\
+ctx.fill();\
+// Ground plane\
+const groundGrad = ctx.createLinearGradient(0, h * 0.7, 0, h);\
+groundGrad.addColorStop(0, stage.ground);\
+groundGrad.addColorStop(1, "#090d16");\
+ctx.fillStyle = groundGrad;\
+ctx.fillRect(0, h * 0.7, w, h * 0.3);\
+// Ground crater lines\
+ctx.strokeStyle = stage.accent;\
+ctx.globalAlpha = 0.35;\
+ctx.lineWidth = 2;\
+ctx.beginPath();\
+ctx.ellipse(w * 0.36, h * 0.83, w * 0.16, h * 0.035, 0, 0, Math.PI * 2);\
+ctx.stroke();\
+ctx.globalAlpha = 1;\
+\}\
+function drawAura(cx, cy, form, t) \{\
+const pulse = 1 + Math.sin(t * 14) * 0.08;\
+const radius = 115 * pulse * (1 + state.formIndex * 0.04);\
+// Outer flame aura\
+const auraGrad = ctx.createRadialGradient(cx, cy, 15, cx, cy, radius * 1.45);\
+auraGrad.addColorStop(0, form.aura);\
+auraGrad.addColorStop(0.6, form.aura);\
+auraGrad.addColorStop(1, "rgba(0,0,0,0)");\
+ctx.fillStyle = auraGrad;\
+ctx.beginPath();\
+ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);\
+ctx.fill();\
+// Rising energy flames\
+for (let i = 0; i < 14; i++) \{\
+const angle = (i / 14) * Math.PI * 2 + t * 2;\
+const fx = cx + Math.cos(angle) * (45 + (i % 3) * 18);\
+const fy = cy + 60 - ((t * 140 + i * 29) % 190);\
+ctx.fillStyle = form.aura;\
+ctx.beginPath();\
+ctx.ellipse(fx, fy, 8, 22, 0, 0, Math.PI * 2);\
+ctx.fill();\
+\}\
+// Bio-lightning arcs for SSJ2, SSJ3, Deku, etc.\
+if (form.lightning) \{\
+ctx.strokeStyle = form.lightning;\
+ctx.lineWidth = 2.5;\
+for (let b = 0; b < 4; b++) \{\
+ctx.beginPath();\
+let lx = cx + (Math.sin(t * 25 + b) * 70);\
+let ly = cy - 90 + b * 40;\
+ctx.moveTo(lx, ly);\
+for (let s = 0; s < 4; s++) \{\
+lx += (Math.cos(t * 40 + s + b) * 24);\
+ly += 18;\
+ctx.lineTo(lx, ly);\
+\}\
+ctx.stroke();\
+\}\
+\}\
+\}\
+function drawCharacter(cx, cy, char, form, outfit, t) \{\
+ctx.save();\
+const bob = Math.sin(t * 5) * 5;\
+const attackShift = state.attackTimer > 0 ? Math.sin(state.attackTimer * Math.PI) * 24 : 0;\
+ctx.translate(cx + attackShift, cy + bob);\
+const isBuff = {\field{\*\fldinst{HYPERLINK "http://form.style/"}}{\fldrslt \cf4 \ul \ulc4 form.style}} === "ssj_buff" || form.style === "luffy_boundman";\
+const isSnakeman = form.style === "luffy_snakeman";\
+const isSSJ3 = form.style === "ssj3";\
+const torsoW = isBuff ? 64 : isSnakeman ? 48 : 44;\
+\pard\pardeftab720\partightenfactor0
+
+\fs28 \cf0 \
+\pard\pardeftab720\partightenfactor0
+
+\fs32 \cf0 // SSJ3 Waist-length golden mane behind character\
+if (isSSJ3) \{\
+ctx.fillStyle = form.hair;\
+ctx.strokeStyle = "#92400e";\
+ctx.lineWidth = 2.5;\
+ctx.beginPath();\
+ctx.moveTo(-26, -75);\
+ctx.bezierCurveTo(-78, -30, -82, 45, -46, 98);\
+ctx.lineTo(-22, 82);\
+ctx.lineTo(-8, 104);\
+ctx.lineTo(12, 85);\
+ctx.lineTo(34, 100);\
+ctx.bezierCurveTo(75, 45, 72, -30, 26, -75);\
+ctx.closePath();\
+ctx.fill();\
+ctx.stroke();\
+\}\
+// Snakeman swirling purple-magenta steam scarf\
+if (isSnakeman) \{\
+ctx.strokeStyle = "#d946ef";\
+ctx.lineWidth = 14;\
+ctx.lineCap = "round";\
+ctx.beginPath();\
+ctx.arc(0, -34, 48, Math.PI * 0.85, Math.PI * 2.15);\
+ctx.stroke();\
+ctx.strokeStyle = "#f5d0fe";\
+ctx.lineWidth = 5;\
+ctx.stroke();\
+\}\
+// Legs / Pants\
+ctx.fillStyle = outfit.top === "#f8fafc" ? "#f97316" : outfit.top;\
+ctx.strokeStyle = "#090d16";\
+ctx.lineWidth = 2.5;\
+ctx.fillRect(-torsoW * 0.48, 22, torsoW * 0.42, 66);\
+ctx.strokeRect(-torsoW * 0.48, 22, torsoW * 0.42, 66);\
+ctx.fillRect(torsoW * 0.06, 22, torsoW * 0.42, 66);\
+ctx.strokeRect(torsoW * 0.06, 22, torsoW * 0.42, 66);\
+// Torso & Outfit\
+ctx.fillStyle = isSnakeman || form.style === "ssj4" ? char.skin : outfit.top;\
+ctx.beginPath();\
+ctx.roundRect(-torsoW / 2, -42, torsoW, 66, 10);\
+ctx.fill();\
+ctx.stroke();\
+// Snakeman dark crimson-black Armament Haki chest/arm patterns\
+if (isSnakeman) \{\
+ctx.fillStyle = "#2e0818";\
+ctx.fillRect(-torsoW / 2, -42, 14, 52);\
+ctx.fillRect(torsoW / 2 - 14, -42, 14, 52);\
+\}\
+// SSJ4 Crimson Fur\
+if (form.fur) \{\
+ctx.fillStyle = form.fur;\
+ctx.fillRect(-torsoW / 2, -42, 15, 62);\
+ctx.fillRect(torsoW / 2 - 15, -42, 15, 62);\
+\}\
+// Belt / Sash\
+ctx.fillStyle = outfit.belt;\
+ctx.fillRect(-torsoW / 2, 14, torsoW, 10);\
+// Arms (Dynamic pose during move)\
+ctx.fillStyle = isSnakeman ? "#2e0818" : char.skin;\
+const armAngle = state.attackTimer > 0 ? -0.45 : 0.25;\
+ctx.save();\
+ctx.translate(torsoW / 2, -30);\
+ctx.rotate(armAngle);\
+ctx.fillRect(0, -7, 46, 14);\
+ctx.strokeRect(0, -7, 46, 14);\
+ctx.restore();\
+// Head\
+ctx.fillStyle = char.skin;\
+ctx.beginPath();\
+ctx.arc(0, -64, 22, 0, Math.PI * 2);\
+ctx.fill();\
+ctx.stroke();\
+// Hair Silhouette\
+ctx.fillStyle = form.hair;\
+ctx.beginPath();\
+if (isSSJ3) \{\
+// Prominent forehead bang + spiky crown\
+ctx.moveTo(-24, -68);\
+ctx.lineTo(-34, -95);\
+ctx.lineTo(-12, -88);\
+ctx.lineTo(0, -112);\
+ctx.lineTo(14, -88);\
+ctx.lineTo(34, -94);\
+ctx.lineTo(24, -68);\
+ctx.lineTo(4, -56);\
+\} else if (isSnakeman) \{\
+// Upward flame-shaped black spikes\
+ctx.moveTo(-24, -66);\
+ctx.lineTo(-36, -104);\
+ctx.lineTo(-14, -90);\
+ctx.lineTo(0, -116);\
+ctx.lineTo(16, -90);\
+ctx.lineTo(36, -104);\
+ctx.lineTo(24, -66);\
+\} else \{\
+// Classic spiky anime silhouette\
+ctx.moveTo(-24, -66);\
+ctx.lineTo(-38, -86);\
+ctx.lineTo(-18, -84);\
+ctx.lineTo(-22, -108);\
+ctx.lineTo(0, -92);\
+ctx.lineTo(18, -110);\
+ctx.lineTo(18, -84);\
+ctx.lineTo(38, -86);\
+ctx.lineTo(24, -66);\
+\}\
+ctx.closePath();\
+ctx.fill();\
+ctx.stroke();\
+// Eyes & Brow (No eyebrows for SSJ3, yellow-ringed eyes for Snakeman)\
+if (!isSSJ3) \{\
+ctx.strokeStyle = form.hair;\
+ctx.lineWidth = 2.5;\
+ctx.beginPath();\
+ctx.moveTo(-12, -71);\
+ctx.lineTo(-4, -68);\
+ctx.moveTo(12, -71);\
+ctx.lineTo(4, -68);\
+ctx.stroke();\
+\}\
+ctx.fillStyle = form.eye;\
+ctx.beginPath();\
+ctx.arc(-8, -64, 3.2, 0, Math.PI * 2);\
+ctx.arc(8, -64, 3.2, 0, Math.PI * 2);\
+ctx.fill();\
+ctx.restore();\
+\}\
+function drawAttackVFX(w, h, cx, cy) \{\
+if (state.attackTimer <= 0 || !state.activeMove) return;\
+const progress = 1 - state.attackTimer / 1.35;\
+const move = state.activeMove;\
+// Slow-motion high-contrast anime impact frame at peak (progress 0.45 - 0.62)\
+if (progress > 0.45 && progress < 0.62) \{\
+if (!state.impactTriggered) \{\
+state.impactTriggered = true;\
+sfx.playImpact();\
+\}\
+ctx.fillStyle = progress < 0.53 ? "#000000" : "#ffffff";\
+ctx.fillRect(0, 0, w, h);\
+// Radial speed lines\
+ctx.strokeStyle = progress < 0.53 ? "#ffffff" : "#000000";\
+ctx.lineWidth = 3;\
+for (let i = 0; i < 36; i++) \{\
+const a = (i / 36) * Math.PI * 2;\
+ctx.beginPath();\
+ctx.moveTo(cx + 80 + Math.cos(a) * 60, cy + Math.sin(a) * 60);\
+ctx.lineTo(cx + 80 + Math.cos(a) * w, cy + Math.sin(a) * w);\
+ctx.stroke();\
+\}\
+return;\
+\}\
+// Beam / Orb / Slash Projectile\
+ctx.save();\
+ctx.fillStyle = move.color;\
+ctx.shadowColor = move.color;\
+ctx.shadowBlur = 30;\
+if (move.type === "beam") \{\
+const beamLen = w * 0.68 * Math.min(1, progress * 1.8);\
+ctx.beginPath();\
+ctx.arc(cx + 55, cy - 25, 28, 0, Math.PI * 2);\
+ctx.fill();\
+ctx.fillRect(cx + 55, cy - 45, beamLen, 40);\
+ctx.fillStyle = "#ffffff";\
+ctx.fillRect(cx + 55, cy - 33, beamLen, 16);\
+\} else if (move.type === "orb" || move.type === "shuriken") \{\
+const ox = cx + 90 + progress * (w * 0.45);\
+const r = 34 + Math.sin(progress * Math.PI) * 35;\
+ctx.beginPath();\
+ctx.arc(ox, cy - 35, r, 0, Math.PI * 2);\
+ctx.fill();\
+\} else \{\
+// Slash / Dragon / Punch shockwave\
+const sx = cx + 80 + progress * (w * 0.45);\
+ctx.beginPath();\
+ctx.arc(sx, cy - 25, 65, -Math.PI * 0.45, Math.PI * 0.45);\
+ctx.lineWidth = 18;\
+ctx.strokeStyle = move.color;\
+ctx.stroke();\
+\}\
+ctx.restore();\
+\}\
+// ==========================================\
+// 6. MAIN 60FPS ANIMATION LOOP\
+// ==========================================\
+let lastTime = {\field{\*\fldinst{HYPERLINK "http://performance.now/"}}{\fldrslt \cf4 \ul \ulc4 performance.now}}();\
+function loop(now) \{\
+const rawDt = Math.min(0.05, (now - lastTime) / 1000);\
+lastTime = now;\
+\pard\pardeftab720\partightenfactor0
+
+\fs28 \cf0 \
+\pard\pardeftab720\partightenfactor0
+
+\fs32 \cf0 // Slow-motion time dilation during impact window\
+const attackProgress = state.attackTimer > 0 ? 1 - state.attackTimer / 1.35 : 0;\
+const inSlowMo = attackProgress > 0.42 && attackProgress < 0.65;\
+const dt = inSlowMo ? rawDt * 0.25 : rawDt;\
+state.time += dt;\
+if (state.transformTimer > 0) state.transformTimer = Math.max(0, state.transformTimer - dt);\
+if (state.attackTimer > 0) \{\
+state.attackTimer = Math.max(0, state.attackTimer - dt);\
+if (state.attackTimer === 0) \{\
+document.getElementById("moveBanner").classList.add("hidden");\
+\}\
+\}\
+const w = canvas.width;\
+const h = canvas.height;\
+const char = CHARACTERS[state.charKey] || CHARACTERS.goku;\
+const form = char.forms[state.formIndex] || char.forms[0];\
+const outfit = char.outfits[state.outfitIndex] || char.outfits[0];\
+const stage = STAGES[state.stageIndex] || STAGES[0];\
+ctx.save();\
+// Camera shake on transformation or attack\
+if (state.transformTimer > 0 || state.attackTimer > 0) \{\
+const mag = (state.transformTimer * 8) + (state.attackTimer * 6);\
+ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);\
+\}\
+drawStage(w, h, stage, form.aura);\
+const cx = w * 0.34;\
+const cy = h * 0.68;\
+// Transformation energy pillar burst\
+if (state.transformTimer > 0) \{\
+ctx.fillStyle = form.aura;\
+ctx.globalAlpha = state.transformTimer * 0.65;\
+const pillarW = 140 * state.transformTimer;\
+ctx.fillRect(cx - pillarW / 2, 0, pillarW, h);\
+ctx.globalAlpha = 1;\
+\}\
+drawAura(cx, cy - 20, form, state.time);\
+drawCharacter(cx, cy, char, form, outfit, state.time);\
+drawAttackVFX(w, h, cx, cy);\
+ctx.restore();\
+requestAnimationFrame(loop);\
+\}\
+renderUI();\
+requestAnimationFrame(loop);\
+}
